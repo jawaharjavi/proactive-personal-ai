@@ -1,8 +1,10 @@
 import {google} from 'googleapis';
+import crypto from 'node:crypto';
 import {getSetting,setSetting} from '../store/db.js';
 const SCOPES=['https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/gmail.compose','https://www.googleapis.com/auth/gmail.send'];
 export function oauthClient(){return new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID,process.env.GOOGLE_CLIENT_SECRET,process.env.GOOGLE_REDIRECT_URI);}
-export function authUrl(){return oauthClient().generateAuthUrl({access_type:'offline',prompt:'consent',scope:SCOPES});}
+export function authUrl(){const state=crypto.randomBytes(24).toString('hex');setSetting('google_oauth_state',state);return oauthClient().generateAuthUrl({access_type:'offline',prompt:'consent',scope:SCOPES,state});}
+export function verifyOAuthState(state){const expected=getSetting('google_oauth_state');setSetting('google_oauth_state','');if(!expected||!state||!crypto.timingSafeEqual(Buffer.from(expected),Buffer.from(String(state))))throw new Error('Invalid or expired OAuth state. Please reconnect Gmail.');}
 export async function saveOAuthCode(code){const client=oauthClient();const {tokens}=await client.getToken(code);setSetting('google_tokens',JSON.stringify(tokens));return tokens;}
 export function gmailClient(){const raw=getSetting('google_tokens');if(!raw)throw new Error('Gmail is not connected. Connect Gmail in Settings first.');const auth=oauthClient();auth.setCredentials(JSON.parse(raw));auth.on('tokens',tokens=>{const current=JSON.parse(getSetting('google_tokens')||'{}');setSetting('google_tokens',JSON.stringify({...current,...tokens}));});return google.gmail({version:'v1',auth});}
 function header(headers,name){return headers?.find(h=>h.name?.toLowerCase()===name.toLowerCase())?.value||'';}
