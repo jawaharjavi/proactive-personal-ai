@@ -1,0 +1,11 @@
+import 'dotenv/config';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {z} from 'zod';
+import {listRecentEmails,createDraft} from '../email/gmail.js';
+import {db} from '../store/db.js';
+const server=new McpServer({name:'proactive-email-assistant',version:'1.0.0'});
+server.tool('search_emails','Search recent Gmail messages and return relevant email metadata.',{query:z.string().optional(),limit:z.number().int().min(1).max(50).optional()},async({query,limit})=>{const emails=await listRecentEmails(limit||20,query||'newer_than:14d');return {content:[{type:'text',text:JSON.stringify(emails.map(({id,threadId,subject,from,date,snippet})=>({id,threadId,subject,from,date,snippet})),null,2)}]};});
+server.tool('list_open_tasks','List actionable email tasks found by the proactive monitor.',{},async()=>{const rows=db.prepare("SELECT id,title,summary,priority,due_at,status,suggested_action FROM tasks WHERE status='open' ORDER BY CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,created_at DESC").all();return {content:[{type:'text',text:JSON.stringify(rows,null,2)}]};});
+server.tool('create_email_draft','Create a Gmail draft. This tool never sends email.',{to:z.string().email(),subject:z.string(),body:z.string(),threadId:z.string().optional()},async args=>{const result=await createDraft(args);return {content:[{type:'text',text:JSON.stringify({status:'draft_created',...result,approvalRequiredBeforeSend:true})}]};});
+await server.connect(new StdioServerTransport());
