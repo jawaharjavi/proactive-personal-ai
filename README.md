@@ -33,7 +33,7 @@ React + Vite UI -> Express REST API -> SQLite
 ## Setup
 1. From the repository root, install dependencies: `npm install`.
 2. Copy `server/.env.example` to `server/.env`.
-3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=http://localhost:4000/api/auth/google/callback`, and a long random `SESSION_SECRET`. Set `OPENAI_API_KEY` optionally.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=http://localhost:4000/api/auth/google/callback`, and a long random `SESSION_SECRET`. Set `TOKEN_ENCRYPTION_KEY` to a separate random 32-byte key (generate with `openssl rand -hex 32`) to encrypt Gmail OAuth tokens at rest. Set `OPENAI_API_KEY` optionally.
 4. In Google Cloud Console, enable Gmail API, configure the OAuth consent screen, and add `http://localhost:4000/api/auth/google/callback` as an authorized redirect URI.
 5. Run `npm run dev` from the repository root.
 6. Open `http://localhost:5173`, choose **Connect Gmail**, grant access, then click **Scan inbox**.
@@ -84,7 +84,7 @@ To connect an external MCP client, launch `node /absolute/path/to/server/src/mcp
 
 ## Security and limitations
 - Use a dedicated test Gmail account; never commit credentials, tokens, or real email content.
-- OAuth callback validates a one-time state value to mitigate login CSRF.
+- OAuth callback validates a one-time state value to mitigate login CSRF. Gmail OAuth tokens are encrypted at rest using AES-256-GCM with `TOKEN_ENCRYPTION_KEY` (or the strong `SESSION_SECRET` as fallback).
 - Sending requires an explicit approval flag; draft creation never sends.
 - SQLite and the single-process poller are suitable for a demo, not a hardened multi-user deployment.
 - Production hardening should add encrypted token storage, authenticated/CSRF-protected API sessions, rate limits, audit logs, distributed scheduling, and tenant isolation.
