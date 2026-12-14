@@ -82,6 +82,11 @@ To connect an external MCP client, launch `node /absolute/path/to/server/src/mcp
 6. Create a reply draft and show it in Gmail Drafts; confirm it remains unsent.
 7. Mark the task complete and show it leaving the open queue.
 
+## Submission status
+- Source repository, setup instructions, architecture overview, and timed demo script are included.
+- Automated tests and a frontend build are configured in GitHub Actions.
+- **Demo video is still pending**: record it after configuring Google OAuth and connecting a dedicated test Gmail account. Follow `docs/DEMO_SCRIPT.md`, then add the video link here.
+
 ## Security and limitations
 - Use a dedicated test Gmail account; never commit credentials, tokens, or real email content.
 - OAuth callback validates a one-time state value to mitigate login CSRF. Gmail OAuth tokens are encrypted at rest using AES-256-GCM with `TOKEN_ENCRYPTION_KEY` (or the strong `SESSION_SECRET` as fallback).
