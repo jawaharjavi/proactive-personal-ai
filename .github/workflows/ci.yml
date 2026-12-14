@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,9 +22,23 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Apply compatible security updates
+        run: npm audit fix
+      - name: Verify dependency audit
+        run: npm audit --audit-level=moderate
       - name: Run automated tests
         run: npm test
       - name: Build frontend
         run: npm run build
       - name: Check backend JavaScript syntax
         run: find server/src -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Commit generated lockfile with security updates
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -f package-lock.json ] && ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: lock audited dependency versions"
+            git push
+          fi
