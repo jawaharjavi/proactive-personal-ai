@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {analyzeEmail,draftReply} from './analyzer.js';
 
+process.env.OPENAI_API_KEY='';
+
 test('detects an actionable request and deadline from an email',async()=>{
   const result=await analyzeEmail({subject:'Proposal review',snippet:'Please review and send feedback by Friday.',body:'Please review the proposal and send your feedback by Friday.',from:'Alex <alex@example.com>',date:'Mon'});
   assert.equal(result.actionable,true);
