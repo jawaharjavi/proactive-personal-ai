@@ -9,6 +9,7 @@ export async function scanInbox(){
   for(const item of metadata){
     if(db.prepare('SELECT 1 FROM processed_emails WHERE email_id=?').get(item.id))continue;
     const email=await callMcpTool('read_email',{emailId:item.id});
+    if(email.threadId){const thread=await callMcpTool('read_thread',{threadId:email.threadId});email.threadContext=(thread.messages||[]).slice(-6).map(message=>`From: ${message.from}\\nSubject: ${message.subject}\\nDate: ${message.date}\\n${message.body}`).join('\\n\\n').slice(0,12000);}
     const result=await analyzeEmail(email);
     db.prepare('INSERT OR IGNORE INTO processed_emails(email_id,processed_at) VALUES(?,?)').run(email.id,now());
     if(!result.actionable)continue;
