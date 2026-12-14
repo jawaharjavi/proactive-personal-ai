@@ -28,4 +28,5 @@ app.post('/api/tasks/:id/draft',async(req,res)=>{try{const task=db.prepare('SELE
 app.post('/api/drafts',async(req,res)=>{try{res.json({ok:true,draft:await callMcpTool('create_email_draft',req.body),notice:'Draft saved in Gmail. It has not been sent.'})}catch(e){res.status(400).json({error:e.message})}});
 app.post('/api/drafts/:id/send',async(req,res)=>{try{if(req.body.approved!==true)return res.status(403).json({error:'Explicit approval is required'});res.json({ok:true,result:await callMcpTool('send_email_draft',{draftId:req.params.id,approved:true})})}catch(e){res.status(400).json({error:e.message})}});
 const port=Number(process.env.PORT||4000);
-const start=async()=>{try{await connectMcp();console.log('Gmail MCP client connected')}catch(e){console.error('MCP startup warning:',e.message)}app.listen(port,()=>{console.log(`API listening on http://localhost:${port}`);startMonitor()})};\nstart();
+const start=async()=>{try{await connectMcp();console.log('Gmail MCP client connected')}catch(e){console.error('MCP startup warning:',e.message)}app.listen(port,()=>{console.log(`API listening on http://localhost:${port}`);startMonitor()})};
+start();
