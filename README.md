@@ -99,3 +99,8 @@ To connect an external MCP client, launch `node /absolute/path/to/server/src/mcp
 - Google OAuth consent-screen verification may be required for external users.
 
 Private assignment project; add a license only if you intend to publish it openly.
+## 🎥 Project Demo Video
+
+Watch the complete 4 minutes 44 seconds demo of Proactive Personal AI:
+
+[▶ Watch Demo Video](https://drive.google.com/file/d/1M4uOoqSYah7uT9S1TxN5_om3bG1WvAzX/view?usp=sharing)
